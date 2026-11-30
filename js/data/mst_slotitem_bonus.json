@@ -11619,6 +11619,47 @@
 				"level": 10,
 				"requiresId": [379,572],
 				"num": 1
+			},
+			{
+				"bonus": { "houg": 1, "houm": 2, "kaih": 3 },
+				"shipId": [750,751,752,753],
+				"num": 1
+			},
+			{
+				"bonus": { "houm": 1 },
+				"shipId": [750,751,752,753],
+				"level": 3,
+				"num": 1
+			},
+			{
+				"bonus": { "houg": 1 },
+				"shipId": [750,751,752,753],
+				"level": 4,
+				"num": 1
+			},
+			{
+				"bonus": { "kaih": 1 },
+				"shipId": [750,751,752,753],
+				"level": 7,
+				"num": 1
+			},
+			{
+				"bonus": { "houm": 1 },
+				"shipId": [750,751,752,753],
+				"level": 8,
+				"num": 1
+			},
+			{
+				"bonus": { "houg": 1 },
+				"shipId": [750,751,752,753],
+				"level": 9,
+				"num": 1
+			},
+			{
+				"bonus": { "houm": 1 },
+				"shipId": [750,751,752,753],
+				"level": 10,
+				"num": 1
 			}
 		]
 	},
