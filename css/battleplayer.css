@@ -1,101 +1,705 @@
-body {
-    margin: 0;
-    background: #def;
+:root {
+  --bg: #14161c;
+  --card: #1c1f28;
+  --input: #262a35;
+  --text: #e6e8ee;
+  --muted: #889;
+  --muted-2: #aab;
+  --accent: #3b82f6;
+  --green: #22c55e;
+  --red: #ef4444;
+  --ver: #f87171;
+  --hit: 44px;
+  /* stage width: the PIXI renderer is 800x480; a larger size only upscales (blurs) it */
+  --cw: 800px;
 }
 
-.bp-label {
-    font-size: 17px;
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
 }
 
 #bp-container {
-    min-width: 1150px;
-    margin: auto;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 8px 12px;
+}
+
+#bp-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  height: 32px;
+  padding: 4px 0;
 }
 
 #bp-title {
-	font-size: 16px;
+  font-size: 16px;
+  font-weight: 600;
 }
 
-#bp-title-ver {
-	color: red;
-}
-
+#bp-title-ver,
 #bp-title-upd {
-	color: red;
+  color: var(--ver);
+  font-size: 12px;
 }
 
-#bp-comp-left {
-    width: 340px;
+#bp-main {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
 }
 
-#bp-com-left-2 hr {
-    height: 12px;
-    margin: 0px;
-    border: none;
+#bp-side {
+  width: 320px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-#bp-comp-right {
-    width: 800px;
+#bp-stage {
+  width: var(--cw);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-title {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.ctl-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.icon-btn {
+  width: var(--hit);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#codeb svg {
+  fill: currentColor;
+}
+
+.muted {
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+/* buttons: 44px hit area */
+.btn,
+.btn-2,
+.btn-danger,
+#skipbuttonspace input[type="button"] {
+  min-width: var(--hit);
+  min-height: var(--hit);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn,
+#skipbuttonspace input[type="button"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-2 {
+  background: var(--input);
+  color: var(--text);
+}
+
+.btn-danger {
+  background: var(--red);
+  color: #fff;
+}
+
+.btn:hover,
+.btn-2:hover,
+.btn-danger:hover,
+#skipbuttonspace input[type="button"]:hover {
+  filter: brightness(1.2);
+}
+
+.btn.is-active {
+  background: var(--red);
+}
+
+/* text inputs */
+#textimgurl,
+#code {
+  background: var(--input);
+  color: var(--text);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  padding: 0 10px;
+}
+
+#textimgurl {
+  flex: 1;
+  min-width: 0;
+  height: var(--hit);
+}
+
+#code {
+  width: 100%;
+  padding: 8px 10px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  resize: vertical;
+}
+
+#textimgurl:focus,
+#code:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* file picker */
+.file-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.file-btn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-btn {
+  flex-direction: column;
+  padding: 0;
+}
+
+#imgpreview {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+#imgpreview[src=""] {
+  display: none;
+}
+
+#imgpreview:not([src=""]) + .file-hint {
+  display: none;
+}
+
+#error {
+  color: var(--ver);
+  font-size: 12px;
+}
+
+/* range: 44px tall hit area, 4px track, 24px thumb */
+.range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 120px;
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+.range input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: var(--hit);
+  height: var(--hit);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--input);
+}
+
+.range input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--input);
+}
+
+.range input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 0;
+}
+
+.range input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 0;
+}
+
+#speednum {
+  min-width: 32px;
+  color: var(--text);
+}
+
+/* switch: whole label is the 44px target */
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--hit);
+  min-width: var(--hit);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.switch span::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 36px;
+  height: 20px;
+  margin-right: 8px;
+  border-radius: 10px;
+  background: var(--input);
+  box-shadow: inset 2px 0 0 0 transparent;
+  transition: background .15s;
+}
+
+.switch span {
+  position: relative;
+}
+
+.switch span::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .15s;
+}
+
+.switch input:checked + span::before {
+  background: var(--accent);
+}
+
+.switch input:checked + span::after {
+  transform: translateX(16px);
+}
+
+.switch input:focus-visible + span::before {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* stage */
+#skiprow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--hit);
 }
 
 #skipbuttonspace {
-    height: 36px;
-    padding-left: 7px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-#skipbuttonspace input[type="button"] {
-    min-width: 45px;
-    margin: 0 0 0 3px;
+/* fixed middle column and line height: the engagement text types in without moving the bars */
+#hud {
+  display: grid;
+  grid-template-columns: 1fr 220px 1fr;
+  gap: 12px;
+  align-items: center;
+  height: 36px;
 }
 
-.bp-air-battle-text {}
+.hud-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-side canvas {
+  flex: 1;
+  min-width: 0;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--input);
+}
 
 .bp-air-battle-value {
-    padding-left: 10px;
-    font-size: 20px;
-    font-weight: bold;
+  min-width: 28px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
 }
 
-.bp-engagement {}
-
-.bt-engagement-value {
-    height: 20px;
-    font-size: 20px;
+#hud,
+#hud span {
+  line-height: 1;
 }
 
-#plEngage {}
+.hud-side canvas {
+  display: block;
+}
+
+.hud-mid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 16px;
+  min-height: 16px;
+  white-space: nowrap;
+}
 
 #plEngageT {
-    font-weight: bold;
+  font-weight: 700;
 }
 
-.bp-battle-bar canvas {
-    width: 240px;
-    height: 12px;
-    border: 1px solid black;
-    border-radius: 5px;
+#warningwebgl {
+  color: var(--ver);
+  font-size: 12px;
 }
 
-#bp-sound-1 {
-    padding: 0 25px;
+#bp-player {
+  position: relative;
 }
 
-#bp-sound-1 label {
-    margin-bottom: 1px;
+#battlespace canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
 }
-
-#bp-sound-2 {}
 
 #bp-player-fps {
-    margin-left: 750px;
-    font-size: 12px;
-    font-style: italic;
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  font-size: 11px;
+  font-style: italic;
+  color: var(--muted-2);
+  pointer-events: none;
 }
 
-#bp-fleet-comp button {
-    margin-right: 25px;
+/* fleet bar */
+#fleetbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--input);
 }
 
-#switchSound {
-	margin-bottom: 10px;
+.seg {
+  display: inline-flex;
+  background: var(--input);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.seg input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.seg label {
+  min-width: var(--hit);
+  min-height: var(--hit);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  cursor: pointer;
+  color: var(--muted-2);
+  margin: 0;
+}
+
+.seg input:checked + label {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* fleet details: one card per ship */
+#fleetinfospace {
+  padding-bottom: 16px;
+}
+
+/* each fleet is a panel; its heading bar stays on screen while the fleet scrolls by (no overflow:hidden here, it stops sticky) */
+.fleet-group {
+  margin-top: 12px;
+  background: var(--bg);
+  border: 1px solid var(--input);
+  border-radius: 8px;
+  padding: 0 8px 8px;
+}
+
+.fleet-group h4 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 -8px 8px;
+  padding: 8px 12px;
+  background: var(--input);
+  border-radius: 8px 8px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fleet-group h4::after {
+  content: attr(data-count);
+  font-weight: 400;
+  color: var(--muted-2);
+}
+
+/* --n cards share the row; below 150px each they wrap */
+.fleet-grid {
+  --n: 7;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(150px, calc((100% - (var(--n) - 1) * 8px) / var(--n))), 1fr));
+  gap: 8px;
+}
+
+.ship {
+  container-type: inline-size;
+  background: var(--card);
+  border: 1px solid var(--input);
+  border-radius: 8px;
+  padding: 6px;
+  font-size: 12px;
+  min-width: 0;
+}
+
+.fleet-enemy .ship {
+  border-color: rgba(239, 68, 68, .45);
+}
+
+.fleet-npc .ship {
+  border-color: rgba(34, 197, 94, .45);
+}
+
+.ship-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ship-img {
+  display: block;
+  max-width: 100%;
+  margin: 4px auto;
+}
+
+.ship-img:not([src]) {
+  display: none;
+}
+
+.ship-stats > span {
+  white-space: nowrap;
+}
+
+.ship-stats img {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  filter: invert(1);
+  opacity: .85;
+}
+
+.ship-stats > span:nth-child(-n+2) {
+  grid-column: span 2;
+}
+
+.ship-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px 6px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* narrow card: 4 stats in a row do not fit 3-digit values, so use 2 columns */
+@container (max-width: 179px) {
+  .ship-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ship-stats > span:nth-child(-n+2) {
+    grid-column: auto;
+  }
+}
+
+.ship-eq {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.ship-eq li {
+  padding: 3px 6px;
+  background: var(--input);
+  border-left: 2px solid var(--accent);
+  border-radius: 4px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.ship-eq li:empty {
+  display: none;
+}
+
+.ship-eq li {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.eq-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* phone / narrow */
+@media (max-width: 1159px) {
+  #bp-main {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #bp-container {
+    width: auto;
+  }
+
+  #bp-stage {
+    order: -1;
+    width: 100%;
+  }
+
+  #bp-side {
+    width: 100%;
+  }
+
+  #bp-head {
+    height: auto;
+    flex-wrap: wrap;
+  }
+
+  #hud {
+    height: auto;
+  }
+
+  .fleet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* phone: engagement text on its own line under the air bars */
+@media (max-width: 599px) {
+  #hud {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 8px;
+  }
+
+  .hud-mid {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  #imgpreview {
+    height: 75px;
+  }
+}
+
+/* scroll to top / bottom, fixed at the bottom right */
+#scrollbtns {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#scrollbtns .icon-btn {
+  position: static;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .5);
 }

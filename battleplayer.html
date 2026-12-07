@@ -21,6 +21,10 @@
 	<script src="https://cdn.jsdelivr.net/npm/lzma/src/lzma_worker.min.js"></script>
 	<script type="text/javascript">
 		function loadImage(file) {
+			// dialog cancelled or nothing chosen: keep the current image
+			if (!file) {
+				return;
+			}
 			var preview = document.getElementById('imgpreview');
 			var reader = new FileReader();
 			$('#error').text('Loading');
@@ -43,11 +47,7 @@
 				preview.src = reader.result;
 			}
 
-			if (file) {
-				reader.readAsDataURL(file);
-			} else {
-				preview.src = "";
-			}
+			reader.readAsDataURL(file);
 		}
 		function loadImgURL(url) {
 			if (!url.includes('cors.piro.moe') && !url.includes('imgur')) url = 'https://cors.piro.moe/' + url;
@@ -66,261 +66,129 @@
 			xhr.send();
 		}
 	</script>
-	<style>
-		.infotable {
-			border-collapse: collapse;
-			font-size: 14px;
-		}
-		
-		.infotable td {
-			border: 1px solid black;
-			padding: 0px;
-			width: 50px;
-			height: 10px;
-		}
-		
-		.infotable img {
-			vertical-align: middle;
-		}
-	</style>
-
-	<!--Bootstrap CDN-->
-	<link rel="stylesheet" href="css/bootstrap.min.css" integrity="sha384-rwoIResjU2yc3z8GV/NPeZWAv56rSmLldC3R/AZzGRnGxQQKnKkoFVhFQhNUwEyJ"
-		crossorigin="anonymous">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<script src="https://code.jquery.com/jquery-3.1.1.slim.min.js" integrity="sha384-A7FZj7v+d/sdmMqp/nOQwliLvUsJfDHW+k9Omg/a/EheAdgtzNs3hpfag6Ed950n"
 		crossorigin="anonymous"></script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/tether/1.4.0/js/tether.min.js" integrity="sha384-DztdAPBWPRXSA/3eYEEUWrWCy7G5KFbe8fFjk5JAIxUYHKkDx6Qin1DkWx51bBrb"
-		crossorigin="anonymous"></script>
-	<script src="js/bootstrap.min.js" integrity="sha384-vBWWzlZJ8ea9aCX4pEW3rVHjgjt7zpkNpZk+02D9phzyeVkE+jo0ieGizqPLForn"
-		crossorigin="anonymous"></script>
-
-	<!--Material Design Lite-->
-	<!-- <link rel="stylesheet" href="https://code.getmdl.io/1.3.0/material.blue-red.min.css" /> -->
-	<!-- <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons"> -->
-	<!-- <script defer src="https://code.getmdl.io/1.3.0/material.min.js"></script> -->
-	<link rel="stylesheet" href="css/material.blue-red.min.css" />
-	<link rel="stylesheet" href="css/material-icon.css">
-	<script defer src="js/material.min.js"></script>
-
-	<!--Custom-->
 	<link rel="stylesheet" href="./css/battleplayer.css" />
-
 </head>
 
 <body>
 
-	<div id="bp-container" class="d-flex flex-column">
+	<div id="bp-container">
 
-		<!--Title-->
-		<div class="d-flex flex-row align-items-center justify-content-center">
-			<div id="bp-title" class="p-1">
-				KanColle Battle Replayer
-			</div>
-			<div id="bp-title-ver" class="p-1">
-				v1.6.7
-			</div>
-			<div id="bp-title-upd" class="p-1">
-				(Last update: 2023-04-27)
-			</div>
-		</div>
+		<header id="bp-head">
+			<span id="bp-title">KanColle Battle Replayer</span>
+			<span id="bp-title-ver">v1.6.7</span>
+			<span id="bp-title-upd" title="Last update"></span>
+		</header>
 
-		<!--Main Component-->
-		<div class="d-flex flex-row justify-content-center align-items-start">
+		<main id="bp-main">
 
-			<!--Left-->
-			<div id="bp-comp-left" class="d-flex flex-column align-items-center">
+			<aside id="bp-side">
 
-				<!--Part 1-->
-				<div class="d-flex flex-row">
-					<div>
-						<!--Pause/Reset-->
-						<div class="d-flex flex-row justify-content-center align-items-center">
-							<button id="btnPause" class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-js-ripple-effect">Pause</button>
-							<button id="btnReset" class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-js-ripple-effect">Reset</button>
-						</div>
-
-						<!--Speed-->
-						<div class="d-flex flex-row justify-content-between align-items-center" style="height: 36px">
-							<input id="rangeSpeed" class="mdl-slider mdl-js-slider" data-toggle="tooltip" data-placement="bottom" title="Speed" type="range" data-animation="false"
-								min="0" max="80" value="40">
-							<span id="speednum" style="width:50px;margin-left:-20px">x1</span>
-						</div>
+				<section id="card-play" class="card">
+					<div class="ctl-row">
+						<button id="btnPause" class="btn">Pause</button>
+						<button id="btnReset" class="btn">Reset</button>
+						<label class="range">Speed
+							<input id="rangeSpeed" type="range" min="0" max="80" value="40" title="Speed">
+							<span id="speednum">x1</span>
+						</label>
 					</div>
+					<div class="ctl-row">
+						<label class="switch"><input type="checkbox" id="switchSound" checked><span>Sound</span></label>
+						<label class="switch"><input type="checkbox" id="chkvoice" checked><span>Voice</span></label>
+						<label class="range">Vol
+							<input id="rangeVolume" type="range" min="0" max="100" value="60" title="Volume">
+						</label>
+					</div>
+				</section>
 
-					<div>
-						<!--Sound/Voice-->
-						<div id="bp-sound-1" class="d-flex flex-column justify-content-center">
-							<div style="margin-bottom:10px">
-							<label for="switchSound" class="mdl-switch mdl-js-switch mdl-js-ripple-effect">
-								<input type="checkbox" id="switchSound" class="mdl-switch__input" checked>
-								<span class="mdl-switch__label">Sound</span>
-							 </label>
-							 </div>
-							 <div>
-							<label for="chkvoice" class="mdl-switch mdl-js-switch mdl-js-ripple-effect">
-								<input type="checkbox" id="chkvoice" class="mdl-switch__input" checked>
-								<span class="mdl-switch__label">Voice</span>
-							</label>
-							</div>
-						</div>
+				<section id="card-load" class="card">
+					<div class="card-title">Load replay</div>
+					<label class="btn-2 file-btn" title="Choose image">
+						<img src="" id="imgpreview" alt="">
+						<span class="file-hint">Choose image</span>
+						<input id="upload-image" type="file" accept="image/*" onchange="loadImage(this.files[0])">
+					</label>
+					<div class="ctl-row">
+						<input id="textimgurl" type="text" placeholder="Image URL">
+						<input type="button" class="btn-2" value="Load" onclick="loadImgURL($('#textimgurl').val())" />
+					</div>
+					<textarea id="code" rows="2" placeholder="Replay code"></textarea>
+					<div class="ctl-row">
+						<button id="codeb" class="btn icon-btn" title="Load" aria-label="Load" onclick="loadCode()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
+						<button id="btnCopyCode" class="btn-2 icon-btn" title="Copy" aria-label="Copy" onclick="navigator.clipboard.writeText($('#code').val()).then(() => $('#error').text('Copied'));"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg></button>
+						<button id="btnShareLink" class="btn-2 icon-btn" title="Create Shared Link" aria-label="Create Shared Link" onclick="onclickCreateSharedLink()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
+						<button id="btnClearCode" class="btn-danger icon-btn" title="Clear" aria-label="Clear" onclick="$('#code').val('').focus();"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+					</div>
+					<div class="ctl-row">
+						<input type="button" class="btn-2" value="Sample 1" onclick="$('#code').val(APIsample);" />
+						<input type="button" class="btn-2" value="Sample 2" onclick="$('#code').val(APIsample2);" />
+						<span id="error"></span>
+					</div>
+				</section>
 
-						<!--Volume-->
-						<div id="bp-sound-2" class="d-flex flex-row justify-content-between align-items-center" style="height: 36px">
-							<input id="rangeVolume" class="mdl-slider mdl-js-slider" data-toggle="tooltip" data-placement="bottom" title="Volume" type="range" data-animation="false"
-								min="0" max="100" value="60">
-						</div>
+				<section id="card-actions" class="card">
+					<div class="ctl-row">
+						<button id="btnBattle" class="btn">Battle Log</button>
+						<button id="btnImportSim" class="btn">Import Into Simulator</button>
+					</div>
+				</section>
+
+			</aside>
+
+			<section id="bp-stage">
+
+				<div id="skiprow">
+					<span class="muted">Skip to battle</span>
+					<div id="skipbuttonspace"></div>
+				</div>
+
+				<div id="hud">
+					<div class="hud-side">
+						<span class="muted">Air</span>
+						<span id="plAS1" class="bp-air-battle-value"></span>
+						<canvas id="plHP1"></canvas>
+					</div>
+					<div class="hud-mid">
+						<span id="plEngage"></span>
+						<span id="plEngageT"></span>
+					</div>
+					<div class="hud-side">
+						<canvas id="plHP2"></canvas>
+						<span id="plAS2" class="bp-air-battle-value"></span>
+						<span class="muted">Air</span>
 					</div>
 				</div>
 
-				<!--Part 2-->
-				<div id="bp-com-left-2" class="d-flex flex-column" style="height: 60px;">
-					<div>
-						<div>
-							<span style="font-weight:bold">Upload image</span>
-						</div>
-						<div>
-							<input id="upload-image" type="file" onchange="loadImage(this.files[0])">
-						</div>
-						<hr>
-						<div>
-							<span style="font-weight:bold">Load from URL</span>
-						</div>
-						<div>
-							<input id="textimgurl" type="text">
-							<input type="button" value="Load" onclick="loadImgURL($('#textimgurl').val())" />
-						</div>
-						<hr>
-						<div style="height:180px">
-							<img src="" id="imgpreview" height="180" alt="Image preview...">
-						</div>
-					</div>
-
-					<div>
-						<hr>
-						<div>
-							<span style="font-weight:bold">Load from text</span>
-							<textarea id="code" cols="38" rows="5"></textarea>
-						</div>
-						<div>
-							<input id="codeb" type="button" value="Load" onClick="loadCode()" />
-							<input type="button" value="Sample Code 1" onclick="$('#code').val(APIsample);" />
-							<input type="button" value="Sample Code 2" onclick="$('#code').val(APIsample2);" />
-						</div>
-						<div style="display:flex;width:300px">
-							<span id="error" style="color:red; font-size: 10px;"></span>
-							<input type="button" value="Create Shared Link" style="margin-left:auto;margin-top:5px" onclick="onclickCreateSharedLink()"/>
-						</div>
-
-					</div>
-				</div>
-
-			</div>
-
-			<!--Right-->
-			<div id="bp-comp-right" class=" d-flex flex-column">
-
-				<!--Battle node-->
-				<div class="d-inline-flex flex-row align-items-center">
-					<div class="bp-label">
-						Skip to Battle
-					</div>
-					<div id="skipbuttonspace">
-					</div>
-				</div>
-
-				<!--Battle info-->
-				<div class="d-inline-flex flex-row justify-content-between align-items-center" style="height: 50px">
-
-					<!--Battle 1-->
-					<div class="d-flex flex-column">
-						<div class="d-flex flex-row">
-							<div class="bp-label bp-air-battle-text">
-								Air Battle
-							</div>
-							<div id="plAS1" class="bp-air-battle-value"></div>
-						</div>
-						<div class="bp-battle-bar">
-							<!--<canvas id="plHP1" width="240px" height="10px" style="border:1px solid black;border-radius:5px"></canvas>-->
-							<canvas id="plHP1"></canvas>
-						</div>
-					</div>
-
-					<!--Engagement-->
-					<div class="d-flex flex-column align-items-center">
-						<div class="bp-label bp-engagement">
-							Engagement
-						</div>
-						<div class="bt-engagement-value">
-							<span id="plEngage"></span>
-							<span id="plEngageT"></span>
-						</div>
-					</div>
-
-					<!--Battle 2-->
-					<div class="d-flex flex-column">
-						<div class="d-flex flex-row">
-							<div class="bp-label bp-air-battle-text">
-								Air Battle
-							</div>
-							<div id="plAS2" class="bp-air-battle-value"></div>
-						</div>
-						<div class="bp-battle-bar">
-							<!--<canvas id="plHP2" width="240px" height="10px" style="border:1px solid black;border-radius:5px"></canvas>-->
-							<canvas id="plHP2"></canvas>
-						</div>
-					</div>
-
-				</div>
-				
-				<div id="warningwebgl" style="display:none;color:red">
+				<div id="warningwebgl" style="display:none">
 					Warning: WebGL is not enabled. Animation may not display correctly. (Try checking if your browser's "Use hardware acceleration when available" is enabled.)
 				</div>
-				
-				<!--Player-->
-				<div class="d-inline-flex flex-column">
+
+				<div id="bp-player">
 					<div id="battlespace"></div>
 					<span id="bp-player-fps">FPS: <span id="FPS"></span></span>
 				</div>
 
-			</div>
+			</section>
 
+		</main>
+
+		<div id="fleetbar">
+			<button id="btnFleet" class="btn">Show Fleet Details</button>
+			<div class="seg">
+				<input type="radio" id="radJP" name="lang" value="1" onchange="translateTable('JP')"/>
+				<label for="radJP">JP</label>
+				<input type="radio" id="radEN" name="lang" value="2" checked onchange="translateTable('EN')"/>
+				<label for="radEN">EN</label>
+			</div>
 		</div>
 
-		<hr>
-
-		<!--Fleet-->
-		<div class="d-flex flex-column">
-			
-			<div id="bp-fleet-comp" class="d-flex flex-row align-items-center">
-				<div>
-					<button id="btnFleet" class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-js-ripple-effect">Show Fleet Details</button>
-				</div>
-				<div>
-					<label class="mdl-radio mdl-js-radio mdl-js-ripple-effect" for="radJP" onclick="translateTable('JP')">
-						<input type="radio" id="radJP" class="mdl-radio__button" name="lang" value="1"/>
-						<span class="mdl-radio__label">JP</span>
-					</label>
-					<label class="mdl-radio mdl-js-radio mdl-js-ripple-effect" for="radEN" onclick="translateTable('EN')">
-						<input type="radio" id="radEN" class="mdl-radio__button" name="lang" value="2" checked/>
-						<span class="mdl-radio__label">EN</span>
-					</label>
-				</div>
-				
-				<div style="margin-left:100px">
-					<button id="btnBattle" class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-js-ripple-effect" onclick="">Show Battle Log</button> 
-				</div>
-				
-				<div style="margin-left:100px">
-					<button id="btnImportSim" class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-js-ripple-effect" onclick="">Import Into Simulator</button> 
-				</div>
-			</div>
-
-			<div id="fleetinfospace">
-				<div id="friendfleetspace"></div>
-				<div id="lbasspace"></div>
-				<div id="enemyfleetspace"></div>
-			</div>
-
+		<div id="fleetinfospace">
+			<div id="friendfleetspace"></div>
+			<div id="lbasspace"></div>
+			<div id="enemyfleetspace"></div>
 		</div>
 
 	</div>
@@ -330,6 +198,11 @@
 	<script src="js/player.js"></script>
 	<script src="js/battleplayer.js"></script>
 	<script src="js/battleplayer2.js"></script>
+
+	<div id="scrollbtns">
+		<button id="btnScrollTop" class="btn-2 icon-btn" title="Scroll to top" aria-label="Scroll to top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+		<button id="btnScrollBottom" class="btn-2 icon-btn" title="Scroll to bottom" aria-label="Scroll to bottom" onclick="window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+	</div>
 
 </body>
 
