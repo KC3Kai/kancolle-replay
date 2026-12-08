@@ -16,6 +16,21 @@ $(document).ready(() => {
     }
   });
 
+  // space pauses / resumes everywhere, except in text fields; preventDefault also stops the page scroll and a click on the focused button
+  // keyup too: a focused button clicks on the keyup of space
+  $(document).on('keydown keyup', function (e) {
+    if (e.key !== ' ' || e.ctrlKey || e.altKey || e.metaKey) {
+      return;
+    }
+    if ($(e.target).is('textarea, input[type=text], input:not([type])')) {
+      return;
+    }
+    e.preventDefault();
+    if (e.type === 'keydown' && !e.originalEvent.repeat) {
+      $('#btnPause').click();
+    }
+  });
+
   $('#btnFleet').click(function () {
     if (started) {
       SHOW = !SHOW;
@@ -41,7 +56,8 @@ $(document).ready(() => {
   $('#rangeSpeed').on('input', function () {
     const num = $(this).val();
     RATE = (num < 40) ? num / 40 : (num - 40) / 10 + 1;
-    $('#speednum').text('x' + RATE);
+    // the text shows at most 2 decimals, so it fits the 4ch column; RATE stays exact
+    $('#speednum').text('x' + Math.round(RATE * 100) / 100);
   });
 
   $('#switchSound').change(function () {

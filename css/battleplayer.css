@@ -1,15 +1,4 @@
 :root {
-  --bg: #14161c;
-  --card: #1c1f28;
-  --input: #262a35;
-  --text: #e6e8ee;
-  --muted: #889;
-  --muted-2: #aab;
-  --accent: #3b82f6;
-  --green: #22c55e;
-  --red: #ef4444;
-  --ver: #f87171;
-  --hit: 44px;
   /* stage width: the PIXI renderer is 800x480; a larger size only upscales (blurs) it */
   --cw: 800px;
 }
@@ -38,6 +27,22 @@ body {
   gap: 8px;
   height: 32px;
   padding: 4px 0;
+}
+
+/* 44px target in the 32px header */
+#btnTheme {
+  align-self: center;
+  margin: -6px 0 -6px auto;
+}
+
+/* the icon shows the current theme */
+#btnTheme .ico-sun,
+[data-theme="light"] #btnTheme .ico-moon {
+  display: none;
+}
+
+[data-theme="light"] #btnTheme .ico-sun {
+  display: block;
 }
 
 #bp-title {
@@ -164,6 +169,11 @@ body {
   filter: brightness(1.2);
 }
 
+/* lighter is invisible on the light theme: darken instead */
+[data-theme="light"] .btn-2:hover {
+  filter: brightness(.92);
+}
+
 .btn.is-active {
   background: var(--red);
 }
@@ -221,13 +231,38 @@ body {
 #imgpreview {
   display: block;
   width: 100%;
-  height: 150px;
+  height: 104px;
   object-fit: contain;
   border-radius: 6px;
 }
 
 #imgpreview[src=""] {
   display: none;
+}
+
+/* empty picker: the primary action of the page */
+.file-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.file-hint svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 #imgpreview:not([src=""]) + .file-hint {
@@ -291,8 +326,21 @@ body {
   border: 0;
 }
 
+/* volume icon in place of the "Vol" text */
+.range svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* room for "x100" */
 #speednum {
-  min-width: 32px;
+  min-width: 4ch;
   color: var(--text);
 }
 
@@ -321,21 +369,25 @@ body {
   vertical-align: middle;
   width: 36px;
   height: 20px;
-  margin-right: 8px;
+  margin-left: 8px;
   border-radius: 10px;
   background: var(--input);
   box-shadow: inset 2px 0 0 0 transparent;
   transition: background .15s;
 }
 
+/* text first, then the track */
 .switch span {
   position: relative;
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: center;
 }
 
 .switch span::after {
   content: "";
   position: absolute;
-  left: 3px;
+  right: 19px;
   top: 50%;
   width: 14px;
   height: 14px;
@@ -395,11 +447,19 @@ body {
   background: var(--input);
 }
 
+/* fixed size: width for the widest text, "AS+", and height also when empty, so the HUD does not move */
 .bp-air-battle-value {
-  min-width: 28px;
+  flex: none;
+  width: 36px;
+  height: 16px;
   font-size: 16px;
   font-weight: 700;
   text-align: center;
+}
+
+/* the JS sets the bar colors (#00ff00, #ff0000) inline: darker, same hue, to be readable on the light background */
+[data-theme="light"] .bp-air-battle-value {
+  filter: brightness(.7);
 }
 
 #hud,
@@ -417,7 +477,7 @@ body {
   justify-content: center;
   gap: 4px;
   font-size: 16px;
-  min-height: 16px;
+  height: 16px;
   white-space: nowrap;
 }
 
@@ -438,17 +498,13 @@ body {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 8px;
 }
 
 #bp-player-fps {
-  position: absolute;
-  right: 8px;
-  bottom: 6px;
-  font-size: 11px;
-  font-style: italic;
+  display: block;
+  text-align: right;
+  font: 13px ui-monospace, Consolas, monospace;
   color: var(--muted-2);
-  pointer-events: none;
 }
 
 /* fleet bar */
@@ -581,6 +637,11 @@ body {
   opacity: .85;
 }
 
+/* the stat icons are dark: invert them only on the dark theme */
+[data-theme="light"] .ship-stats img {
+  filter: none;
+}
+
 .ship-stats > span:nth-child(-n+2) {
   grid-column: span 2;
 }
@@ -657,9 +718,25 @@ body {
     width: 100%;
   }
 
+  /* line 1: title; line 2: version and date; the theme button at the right, out of the lines */
   #bp-head {
+    position: relative;
     height: auto;
     flex-wrap: wrap;
+    row-gap: 0;
+    padding-right: 52px;
+  }
+
+  #bp-title {
+    flex-basis: 100%;
+  }
+
+  #btnTheme {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    margin: 0;
+    transform: translateY(-50%);
   }
 
   #hud {
