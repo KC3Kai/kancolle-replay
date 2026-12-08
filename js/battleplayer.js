@@ -278,7 +278,7 @@ $('#textimgurl').on('keypress', function (e) {
 	if (e.keyCode === 13 && this.value) loadImgURL(this.value);
 });
 
-$('#rad'+(localStorage.replay_lang || 'EN')).prop('checked',true);
+$('#rad' + (localStorage.replay_lang || 'EN')).prop('checked', true);
 
 if (renderer instanceof PIXI.CanvasRenderer) $('#warningwebgl').show();
 

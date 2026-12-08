@@ -14,3 +14,11 @@ function toggleTheme() {
     localStorage.setItem('theme', t);
   } catch (e) { }
 }
+
+
+// other open pages (player, battle log popup) follow a theme change
+window.addEventListener('storage', (e) => {
+  if (e.key === 'theme' || e.key === null) {
+    document.documentElement.dataset.theme = e.newValue === 'light' ? 'light' : 'dark';
+  }
+});

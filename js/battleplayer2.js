@@ -104,10 +104,10 @@ $(document).ready(() => {
   });
 });
 
-// sound settings live in one localStorage key: replay_settings = {sound, voice, volume}
+// sound settings live in one localStorage key: replay_cfg = {sound, voice, volume}
 function loadSettings() {
   try {
-    return JSON.parse(localStorage.replay_settings) || {};
+    return JSON.parse(localStorage.replay_cfg) || {};
   } catch (e) {
     return {};
   }
@@ -116,5 +116,5 @@ function loadSettings() {
 function saveSetting(key, value) {
   const s = loadSettings();
   s[key] = value;
-  localStorage.replay_settings = JSON.stringify(s);
+  localStorage.replay_cfg = JSON.stringify(s);
 }

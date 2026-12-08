@@ -1,64 +1,330 @@
+/* battle text page: same theme as the player (css/vars.css) */
+:root {
+  --head: 48px;
+  --tabs: 44px;
+  --maxw: 960px;
+  --line: #3f4147;
+  --stripe: rgba(255, 255, 255, .055);
+  --phase: #a5acf9;
+  --t-blue: #00a8fc;
+  --t-yellow: #f0b232;
+}
+
+[data-theme="light"] {
+  --line: #b7c9de;
+  --stripe: rgba(0, 40, 100, .07);
+  --phase: var(--accent);
+  --t-blue: #0000cc;
+  --t-yellow: #b8860b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-	margin: 0;
-	background: #def;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
 }
 
-#export, #export ul {
-	padding: 0;
-	margin: 0;
-	background: #def;
-	float: left;
+/* header + node tabs stay on top */
+#top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
 }
 
-#export li {
-	float: left;
-	display: inline;
-	position: relative;
-	width: 150px;
-	list-style: none;
-	cursor: pointer;
+#head,
+#tabNodes,
+.bt-panel {
+  max-width: var(--maxw);
+  margin: 0 auto;
+}
+
+#head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--head);
+  padding: 0 8px 0 12px;
+}
+
+#title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* buttons: the same look as the player */
+button,
+.seg label,
+.bt-tab {
+  min-width: 36px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--input);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover,
+.seg label:hover,
+.bt-tab:hover {
+  filter: brightness(1.2);
+}
+
+/* lighter is invisible on the light theme: darken instead */
+[data-theme="light"] button:hover,
+[data-theme="light"] .seg label:hover,
+[data-theme="light"] .bt-tab:hover {
+  filter: brightness(.92);
+}
+
+.ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.ico svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ico.on {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* the icon shows the current theme */
+#btnTheme .ico-sun,
+[data-theme="light"] #btnTheme .ico-moon {
+  display: none;
+}
+
+[data-theme="light"] #btnTheme .ico-sun {
+  display: block;
+}
+
+/* JP | CN | EN */
+.seg {
+  display: inline-flex;
+}
+
+.seg input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seg label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  border-radius: 0;
+  font-size: 13px;
+}
+
+.seg label:first-of-type {
+  border-radius: 6px 0 0 6px;
+}
+
+.seg label:last-of-type {
+  border-radius: 0 6px 6px 0;
+}
+
+.seg input:checked + label {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Save menu: opens on click */
+#export {
+  position: relative;
 }
 
 #export ul {
-	position: absolute;
-	left: 0;
-	top: 100%;
-	background: #ccc;
-	display: none;
+  display: none;
+  position: absolute;
+  top: 40px;
+  right: 0;
+  min-width: 170px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
 }
 
-#export ul ul {
-	left: 100%;
-	top: 0;
-	background: #999;
+#export.open ul {
+  display: block;
 }
 
-#export li:hover > ul {
-	display: block;
+#export li a {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 4px;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
+#export li a:hover {
+  background: var(--input);
+}
+
+/* node tabs */
 #tabNodes {
-	width: 100%;
+  display: flex;
+  justify-content: safe center;
+  gap: 4px;
+  height: var(--tabs);
+  padding: 4px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.blank_row {
-	height: 14px !important; 
-}
-div[id^="battle-"] table, th, td {
-	border: 1px solid black;
-}
-
-div[id^="battle-"] table {
-	margin-left: auto;
-	margin-right: auto;
-	width: 100%;
-}
-
-th {
-	text-align: center;
+.bt-tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 44px;
+  padding: 0 14px;
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.phase_title {
-	font-size: 18px;
-	line-height: 24px;
+.bt-tab.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* log */
+.bt-panel {
+  display: none;
+  padding: 0 12px 24px;
+}
+
+.bt-panel.is-active {
+  display: block;
+}
+
+.bt-panel table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 2px;
+  counter-reset: row;
+}
+
+.bt-panel td {
+  padding: 3px 10px 3px 44px;
+  border: 0;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  transition: background-color .15s ease;
+}
+
+.bt-panel tr:nth-child(even) td {
+  background: var(--stripe);
+}
+
+.bt-panel tr:not(.blank_row):hover td {
+  background: var(--input);
+}
+
+/* line number, counted per node; titles and spacers do not count */
+.bt-panel tr:not(.blank_row) td {
+  position: relative;
+  counter-increment: row;
+}
+
+.bt-panel tr:not(.blank_row) td::before {
+  content: counter(row);
+  position: absolute;
+  left: 8px;
+  width: 26px;
+  color: var(--muted);
+  font: 11px/22px ui-monospace, Consolas, monospace;
+  text-align: right;
+  opacity: .7;
+}
+
+/* side bars: from the row's side, not its alignment */
+tr[data-side="start"] td {
+  box-shadow: inset 3px 0 var(--accent), inset -3px 0 var(--accent);
+}
+
+tr[data-side="end"] td {
+  box-shadow: inset 3px 0 var(--red), inset -3px 0 var(--red);
+}
+
+tr[data-side="center"] td {
+  box-shadow: inset 3px 0 var(--green), inset -3px 0 var(--green);
+}
+
+.blank_row td {
+  height: 9px;
+  padding: 0;
+  background: none !important;
+  border-bottom: 1px dashed var(--line);
+}
+
+th.phase_title {
+  position: sticky;
+  top: calc(var(--head) + var(--tabs));
+  z-index: 2;
+  padding: 6px 8px;
+  background: var(--bg);
+  border-bottom: 2px solid var(--accent);
+  color: var(--phase);
+  font-size: 17px;
+  letter-spacing: .12em;
+  text-align: center;
+}
+
+/* fixed colors in the text data, made readable in both themes */
+[style*="color:red"] {
+  color: var(--red) !important;
+}
+
+[style*="color:green"] {
+  color: var(--green) !important;
+}
+
+[style*="color:blue"] {
+  color: var(--t-blue) !important;
+}
+
+[style*="#D5AD13"] {
+  color: var(--t-yellow) !important;
+}
+
+@media (max-width: 480px) {
+  #head {
+    gap: 4px;
+  }
+
+  .seg label {
+    padding: 0 7px;
+  }
 }

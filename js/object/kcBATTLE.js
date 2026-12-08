@@ -804,7 +804,10 @@ var BATTLE = (function() {
 	}
 
 	function getTextRow(name, args, align="start") {
-		if (+localStorage.replay_log_noAlign) align = 'start';
+		const side = align;
+		if (!getTextCfg().align) {
+			align = 'start';
+		}
 		var row = document.createElement('tr');
 		if (name.length === 0) {
 			var attr = document.createAttribute('data-tableexport-display');
@@ -813,6 +816,7 @@ var BATTLE = (function() {
 			row.className = 'blank_row';
 			row.innerHTML = '<td> </td>';
 		} else {
+			row.dataset.side = side;
 			row.innerHTML = '<td style="text-align: ' + align + '">' + getText(name, args) + '\r\n</td>';
 		}
 		return row;

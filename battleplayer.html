@@ -2,12 +2,18 @@
 <html>
 
 <head>
-	<script src="js/theme.js"></script>
-	<title>KanColle Battle Replayer</title>
-	<!--meta-->
 	<meta content="text/html; charset=utf-8" http-equiv="Content-Type">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
 
-	<!---->
+	<title>KanColle Battle Replayer</title>
+
+	<link rel="stylesheet" href="./css/vars.css" />
+	<link rel="stylesheet" href="./css/battleplayer.css" />
+
+	<script src="https://code.jquery.com/jquery-3.1.1.slim.min.js" integrity="sha384-A7FZj7v+d/sdmMqp/nOQwliLvUsJfDHW+k9Omg/a/EheAdgtzNs3hpfag6Ed950n" crossorigin="anonymous"></script>
+	<script src="https://cdn.jsdelivr.net/npm/lzma/src/lzma_worker.min.js"></script>
+
+	<script src="js/theme.js"></script>
 	<script src="js/kcSHIPDATA.js"></script>
 	<script src="js/kcEQDATA.js"></script>
 	<script src="js/kcEDGES.js"></script>
@@ -19,7 +25,7 @@
 	<script type="text/javascript" src="reader/steganography.js"></script>
 	<script type="text/javascript" src="reader/lz-string.js"></script>
 	<script src="js/battleText/playertext-table.js"></script>
-	<script src="https://cdn.jsdelivr.net/npm/lzma/src/lzma_worker.min.js"></script>
+
 	<script type="text/javascript">
 		function loadImage(file) {
 			// dialog cancelled or nothing chosen: keep the current image
@@ -67,11 +73,6 @@
 			xhr.send();
 		}
 	</script>
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<script src="https://code.jquery.com/jquery-3.1.1.slim.min.js" integrity="sha384-A7FZj7v+d/sdmMqp/nOQwliLvUsJfDHW+k9Omg/a/EheAdgtzNs3hpfag6Ed950n"
-		crossorigin="anonymous"></script>
-	<link rel="stylesheet" href="./css/vars.css" />
-	<link rel="stylesheet" href="./css/battleplayer.css" />
 </head>
 
 <body>
