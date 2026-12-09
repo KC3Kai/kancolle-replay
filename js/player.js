@@ -500,14 +500,11 @@ function processAPI(root) {
 		bspace.html('');
 		for (let i=0; i<root.battles.length; i++) {
 			if (Object.keys(root.battles[i].data).length==0 && Object.keys(root.battles[i].yasen).length==0) continue;
-			var letter, edges = EDGES['World '+root.world+'-'+root.mapnum];
-			if (root.world < 7 && root.time*1000 < Date.UTC(2018,7,16)) edges = EDGES.old['World '+root.world+'-'+root.mapnum]; //old node letters pre-Phase 2
-			if (edges && edges[root.battles[i].node]) letter = edges[root.battles[i].node][1];
-			else letter = root.battles[i].node;
+			var letter = nodeLetter(root, i);
 			bspace.append(() => {
 				return $('<input>')
 					.attr('type', 'button')
-					.addClass('mdl-button mdl-js-button mdl-button--raised mdl-button--colored')
+					.addClass('btn')
 					.val(letter)
 					.click(() => {
 						skipToBattle(i + 1)
@@ -4081,13 +4078,13 @@ function showAS(AS1,AS2) {
 	$('#plAS2').text(['AI','AD','AP','AS','AS+'][AS2+2]);
 	$('#plAS2').css('opacity','0');
 	
-	if (AS1 > 0) $('#plAS1').css('color','green');
-	else if (AS1 < 0) $('#plAS1').css('color','red');
-	else $('#plAS1').css('color','black');
+	if (AS1 > 0) $('#plAS1').css('color','#00ff00');
+	else if (AS1 < 0) $('#plAS1').css('color','#ff0000');
+	else $('#plAS1').css('color','');
 	
-	if (AS2 > 0) $('#plAS2').css('color','green');
-	else if (AS2 < 0) $('#plAS2').css('color','red');
-	else $('#plAS2').css('color','black');
+	if (AS2 > 0) $('#plAS2').css('color','#00ff00');
+	else if (AS2 < 0) $('#plAS2').css('color','#ff0000');
+	else $('#plAS2').css('color','');
 	
 	var pid = setInterval(function() {
         var alph = parseFloat($('#plAS1').css('opacity'));
@@ -4194,6 +4191,20 @@ function clickedSkip() {
 }
 
 var HASLOADTEXT = false;
+// map letter of battle i's node (e.g. "N"), or the raw node number when the map is unknown
+function nodeLetter(root, i) {
+	const node = root.battles[i].node;
+	let edges = EDGES['World ' + root.world + '-' + root.mapnum];
+	// old node letters pre-Phase 2
+	if (root.world < 7 && root.time * 1000 < Date.UTC(2018, 7, 16)) {
+		edges = EDGES.old['World ' + root.world + '-' + root.mapnum];
+	}
+	if (edges && edges[node]) {
+		return edges[node][1];
+	}
+	return node;
+}
+
 function loadCode(fromOwn,callback) {
 	if (!CANRESET) return;
 	var f = function() {
@@ -4219,6 +4230,11 @@ function loadCode(fromOwn,callback) {
 		}
 		started = true;
 		CANRESET = true;
+		// fleet details are open: show the new replay
+		if (SHOW) {
+			clearTables();
+			loadFleetInfo(API);
+		}
 	};
 	$('#error').text('Loading');
 	HASLOADTEXT = true;

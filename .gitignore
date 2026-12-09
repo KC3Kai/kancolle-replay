@@ -2,3 +2,6 @@
 js/tableExport/test/
 .vscode/
 js/tableExport/tools/
+
+.superpowers/
+docs/superpowers/
