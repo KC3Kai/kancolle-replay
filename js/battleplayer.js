@@ -1,39 +1,47 @@
-function makeTable(root, name, num, islbas) {
-	if (!num) num = 6;
-	var table = $('<table id="T' + name + '" class="infotable"></table>');
-	var tr = $('<tr></tr>');
+// fleet heading, e.g. "Battle 1 - N - Enemy"
+function battleLabel(k, what) {
+  return `Battle ${k + 1} - ${nodeLetter(API, k)} - ${what}`;
+}
 
-	for (var i = 0; i < num; i++)
-		tr.append($('<td colspan="4" id="name' + name + i + '"></td>'));
-	table.append(tr);
-	tr = $('<tr></tr>');
+// equipment slot: icon (own icon, else the icon of its type) and name; an unknown ID shows only the number
+function setEq(sel, id) {
+  const li = $(sel).empty().attr('title', id);
+  const eq = EQDATA[id];
+  if (!eq) {
+    li.text(id);
+    return;
+  }
+  const icon = eq.image || EQTDATA[eq.type].image;
+  li.append($('<img class="eq-icon" alt="">').attr('src', `assets/items/${icon}.png`), $('<span></span>').text(eq[$('#radJP').prop('checked') ? 'nameJP' : 'name']));
+}
 
-	for (var i = 0; i < num; i++)
-		tr.append($('<td colspan="4" style="text-align:center"><img id="img' + name + i + '"/></td>'));
-	table.append(tr);
-	tr = $('<tr></tr>');
+function makeTable(root, name, num, islbas, label, kind) {
+  if (!num) {
+    num = 6;
+  }
+  const group = $(`<div class="fleet-group fleet-${kind || 'friend'}" id="T${name}"></div>`);
+  if (label) {
+    // the count is drawn by CSS ::after, so the heading text stays the fleet name
+    group.append($('<h4></h4>').text(label).attr('data-count', `${num} ${islbas ? 'bases' : 'ships'}`));
+  }
+  // --n: columns in the row: at least 6 for ships, 3 for land bases, so small groups keep the same card size
+  const cols = Math.max(num, islbas ? 3 : 6);
+  const grid = $(`<div class="fleet-grid" style="--n: ${cols}"></div>`);
+  const stat = (s, i) => `<span><img src="assets/stats/${s}.png"/> <span id="${s === 'lv' ? 'lvl' : s}${name}${i}"></span></span>`;
 
-	if (!islbas) {
-		for (var i = 0; i < num; i++)
-			tr.append($('<td colspan="2"><img src="assets/stats/lv.png"/> <span id="lvl' + name + i + '"></span></td><td colspan="2"><img src="assets/stats/hp.png"/> <span id="hp' + name + i + '"></span></td>'));
-		table.append(tr);
-		tr = $('<tr></tr>');
+  for (let i = 0; i < num; i++) {
+    let html = `<div class="ship"><div class="ship-name" id="name${name}${i}"></div><img class="ship-img" id="img${name}${i}"/>`;
+    if (!islbas) {
+      html += '<div class="ship-stats">' + ['lv', 'hp', 'fp', 'tp', 'aa', 'ar'].map((s) => stat(s, i)).join('') + '</div>';
+    }
+    html += '<ul class="ship-eq">';
+    for (let j = 0; j < (islbas ? 4 : 6); j++) {
+      html += `<li id="eq${j}${name}${i}"></li>`;
+    }
+    grid.append($(html + '</ul></div>'));
+  }
 
-		for (var i = 0; i < num; i++)
-			tr.append($('<td><img src="assets/stats/fp.png"/> <span id="fp' + name + i + '"></span></td><td><img src="assets/stats/tp.png"/> <span id="tp' + name + i + '"></span></td><td><img src="assets/stats/aa.png"/> <span id="aa' + name + i + '"></span></td><td><img src="assets/stats/ar.png"/> <span id="ar' + name + i + '"></span></td>'));
-		table.append(tr);
-	}
-
-	var numeq = (islbas)? 4 : 6;
-	for (var j = 0; j < numeq; j++) {
-		tr = $('<tr></tr>');
-		for (var i = 0; i < num; i++)
-			tr.append($('<td colspan="4"><span id="eq' + j + name + i + '"></span></td>'));
-		table.append(tr);
-	}
-
-	$('#' + root).append(table);
-	$('#' + root).append($('<br>'));
+  $('#' + root).append(group.append(grid));
 }
 
 function fillTableF(API, num, combined, translate) {
@@ -61,9 +69,7 @@ function fillTableF(API, num, combined, translate) {
 		}
 		for (var j = 0; j < 6; j++) {
 			if (!fleet[i].equip[j]) continue;
-			if (EQDATA[fleet[i].equip[j]]) $('#eq' + j + num + i).text(EQDATA[fleet[i].equip[j]][$('#radJP').prop('checked') ? 'nameJP' : 'name']);
-			else $('#eq' + j + num + i).text(fleet[i].equip[j]);
-			$('#eq' + j + num + i).attr('title', fleet[i].equip[j]);
+			setEq('#eq' + j + num + i, fleet[i].equip[j]);
 		}
 	}
 }
@@ -87,9 +93,7 @@ function fillTableLBAS(API, num, translate) {
 		for (var j = 0; j < 4; j++) {
 			if (!API.lbas[i].planes[j]) continue;
 			let eqid = API.lbas[i].planes[j].mst_id;
-			if (EQDATA[eqid]) $('#eq' + j + num + i).text(EQDATA[eqid][$('#radJP').prop('checked') ? 'nameJP' : 'name']);
-			else $('#eq' + j + num + i).text(eqid);
-			$('#eq' + j + num + i).attr('title', eqid);
+			setEq('#eq' + j + num + i, eqid);
 		}
 	}
 }
@@ -98,9 +102,9 @@ function loadFleetInfo(API, translate) {
 	if (!started) return;
 	var combined = API.fleetnum == 1 ? API.combined : 0;
 	if (!translate) {
-		makeTable('friendfleetspace', API.fleetnum, API['fleet' + API.fleetnum].length);
-		if (combined) makeTable('friendfleetspace', 2, API.fleet2.length);
-		if (API.lbas && API.lbas.length) makeTable('lbasspace', 5, API.lbas.length, true);
+		makeTable('friendfleetspace', API.fleetnum, API['fleet' + API.fleetnum].length, false, combined ? 'Main fleet' : 'Fleet', 'friend');
+		if (combined) makeTable('friendfleetspace', 2, API.fleet2.length, false, 'Escort fleet', 'friend');
+		if (API.lbas && API.lbas.length) makeTable('lbasspace', 5, API.lbas.length, true, 'Land bases', 'friend');
 	}
 	fillTableF(API, API.fleetnum, false, translate);
 	if (combined) fillTableF(API, 2, true, translate);
@@ -111,7 +115,7 @@ function loadFleetInfo(API, translate) {
 		if (!b.api_ship_ke) b = API.battles[k].yasen;
 		if (!translate) {
 			var numships = 0; for (var i = 0; i < b.api_ship_ke.length; i++) if (b.api_ship_ke[i] > 0) numships++;
-			makeTable('enemyfleetspace', '2' + k, numships);
+			makeTable('enemyfleetspace', '2' + k, numships, false, battleLabel(k, 'Enemy'), 'enemy');
 		}
 		for (var i = 0; i < b.api_ship_ke.length; i++) {
 			var mid = b.api_ship_ke[i];
@@ -129,16 +133,13 @@ function loadFleetInfo(API, translate) {
 			}
 			for (var j = 0; j < 6; j++) {
 				if (b.api_eSlot[i][j] <= 0) continue;
-				if (EQDATA[b.api_eSlot[i][j]]) $('#eq' + j + '2' + k + i).text(EQDATA[b.api_eSlot[i][j]][$('#radJP').prop('checked') ? 'nameJP' : 'name']);
-				else $('#eq' + j + '2' + k + i).text(b.api_eSlot[i][j]);
-				$('#eq' + j + '2' + k + i).attr('title', b.api_eSlot[i][j]);
+				setEq('#eq' + j + '2' + k + i, b.api_eSlot[i][j]);
 			}
 		}
 		if (b.api_ship_ke_combined) {
 			if (!translate) {
-				$('#enemyfleetspace > br:last-child').remove();
 				var numships = 0; for (var i = 0; i < b.api_ship_ke_combined.length; i++) if (b.api_ship_ke_combined[i] > 0) numships++;
-				makeTable('enemyfleetspace', '2c' + k, numships);
+				makeTable('enemyfleetspace', '2c' + k, numships, false, battleLabel(k, 'Enemy escort'), 'enemy');
 			}
 			for (var i = 0; i < b.api_ship_ke_combined.length; i++) {
 				var mid = b.api_ship_ke_combined[i];
@@ -156,9 +157,7 @@ function loadFleetInfo(API, translate) {
 				}
 				for (var j = 0; j < 6; j++) {
 					if (b.api_eSlot_combined[i][j] <= 0) continue;
-					if (EQDATA[b.api_eSlot_combined[i][j]]) $('#eq' + j + '2c' + k + i).text(EQDATA[b.api_eSlot_combined[i][j]][$('#radJP').prop('checked') ? 'nameJP' : 'name']);
-					else $('#eq' + j + '2c' + k + i).text(b.api_eSlot_combined[i][j]);
-					$('#eq' + j + '2c' + k + i).attr('title', b.api_eSlot_combined[i][j]);
+					setEq('#eq' + j + '2c' + k + i, b.api_eSlot_combined[i][j]);
 				}
 			}
 		}
@@ -172,8 +171,7 @@ function loadFleetInfo(API, translate) {
 		for (let ff of friendFleets) {
 			var d = ff.info;
 			if (!translate) {
-				$('#enemyfleetspace > br:last-child').remove();
-				makeTable('enemyfleetspace', ff.id, d.api_ship_id.length);
+				makeTable('enemyfleetspace', ff.id, d.api_ship_id.length, false, battleLabel(k, 'Friend fleet'), 'npc');
 			}
 			for (var i=0; i<d.api_ship_id.length; i++) {
 				var mid = d.api_ship_id[i];
@@ -188,12 +186,13 @@ function loadFleetInfo(API, translate) {
 					$('#fp' + ff.id + i).text(d.api_Param[i][0]); $('#tp' + ff.id + i).text(d.api_Param[i][1]); $('#aa' + ff.id + i).text(d.api_Param[i][2]); $('#ar' + ff.id + i).text(d.api_Param[i][3]);
 				}
 				let items = d.api_Slot[i].map(id => id);
-				if (d.api_slot_ex[i] && d.api_slot_ex[i] > 0) items.push(d.api_slot_ex[i]);
+				// some replays have no api_slot_ex for friend fleets
+				if (d.api_slot_ex && d.api_slot_ex[i] > 0) {
+					items.push(d.api_slot_ex[i]);
+				}
 				for (var j = 0; j < 6; j++) {
 					if (items[j] <= 0) continue;
-					if (EQDATA[items[j]]) $('#eq' + j + ff.id + i).text(EQDATA[items[j]][$('#radJP').prop('checked') ? 'nameJP' : 'name']);
-					else $('#eq' + j + ff.id + i).text(items[j]);
-					$('#eq' + j + ff.id + i).attr('title', items[j]);
+					setEq('#eq' + j + ff.id + i, items[j]);
 				}
 			}
 		}
@@ -220,7 +219,20 @@ function showBattleText() {
 
 var uri = new URI(window.location.href);
 var qs = uri.search(true);
-if (qs.fromImg) {
+if (qs.r) {
+	// short replay link, same as index.html?r=
+	$('#error').text('Loading');
+	fetch('https://kcrdb.hitomaru.dev/replays/' + encodeURIComponent(qs.r) + '/data').then(async (res) => {
+		if (!res.ok) {
+			throw new Error(res.status);
+		}
+		document.getElementById('code').value = await res.text();
+		loadCode();
+	}).catch((e) => {
+		console.error(e);
+		$('#error').text('Invalid replay link');
+	});
+} else if (qs.fromImg) {
 	loadImgURL(qs.fromImg);
 } else if (qs.fromLZString) {
 	/*
@@ -266,7 +278,7 @@ $('#textimgurl').on('keypress', function (e) {
 	if (e.keyCode === 13 && this.value) loadImgURL(this.value);
 });
 
-$('#rad'+(localStorage.replay_lang || 'EN')).prop('checked',true);
+$('#rad' + (localStorage.replay_lang || 'EN')).prop('checked', true);
 
 if (renderer instanceof PIXI.CanvasRenderer) $('#warningwebgl').show();
 

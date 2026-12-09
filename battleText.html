@@ -1,10 +1,15 @@
 <!DOCTYPE HTML>
 <html>
 	<head>
-		<!--meta-->
-		<meta content="text/html; charset=utf-8" http-equiv="Content-Type">
-		
-		<!---->
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+
+		<link rel="stylesheet" href="css/vars.css" />
+		<link rel="stylesheet" href="css/battleText.css" />
+
+		<script src="https://code.jquery.com/jquery-3.1.1.slim.min.js" integrity="sha384-A7FZj7v+d/sdmMqp/nOQwliLvUsJfDHW+k9Omg/a/EheAdgtzNs3hpfag6Ed950n" crossorigin="anonymous"></script>
+
+		<script src="js/theme.js"></script>
 		<script src="js/kcSHIPDATA.js"></script>
 		<script src="js/kcEQDATA.js"></script>
 		<script src="js/kcEDGES.js"></script>
@@ -15,62 +20,31 @@
 		<script src="js/battleText/battleTextUtil.js"></script>
 		<script src="js/object/kcBATTLE.js"></script>
 		<script src="js/object/kcFLEET.js"></script>
-		
-
-		<!--Bootstrap CDN-->
-		<link rel="stylesheet" href="css/bootstrap.min.css" integrity="sha384-rwoIResjU2yc3z8GV/NPeZWAv56rSmLldC3R/AZzGRnGxQQKnKkoFVhFQhNUwEyJ"
-		crossorigin="anonymous">
-		<script src="https://code.jquery.com/jquery-3.1.1.slim.min.js" integrity="sha384-A7FZj7v+d/sdmMqp/nOQwliLvUsJfDHW+k9Omg/a/EheAdgtzNs3hpfag6Ed950n"
-		crossorigin="anonymous"></script>
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/tether/1.4.0/js/tether.min.js" integrity="sha384-DztdAPBWPRXSA/3eYEEUWrWCy7G5KFbe8fFjk5JAIxUYHKkDx6Qin1DkWx51bBrb"
-		crossorigin="anonymous"></script>
-		<script src="js/bootstrap.min.js" integrity="sha384-vBWWzlZJ8ea9aCX4pEW3rVHjgjt7zpkNpZk+02D9phzyeVkE+jo0ieGizqPLForn"
-		crossorigin="anonymous"></script>
-
-		<!--Table Export-->
-		<script type="text/javascript" src="js/util/tableExport/libs/FileSaver/FileSaver.min.js"></script>
-		<script type="text/javascript" src="js/util/tableExport/tableExport.min.js"></script>
-		<!--Material Design Lite-->
-		<link rel="stylesheet" href="css/material.blue-red.min.css" />
-		<link rel="stylesheet" href="css/material-icon.css">
-		<script defer src="js/material.min.js"></script>
-
-		<!--Custom-->
-		<link rel="stylesheet" href="./css/battleText.css" />
+		<script src="js/util/tableExport/libs/FileSaver/FileSaver.min.js"></script>
+		<script src="js/util/tableExport/tableExport.min.js"></script>
 	</head>
-	<body>
-		<div style="float:right;margin-right:20px">
-			<label class="mdl-radio mdl-js-radio mdl-js-ripple-effect" for="radJP">
-				<input type="radio" id="radJP" class="mdl-radio__button" name="lang" value="JP"/>
-				<span class="mdl-radio__label">JP</span>
-			</label>
-			<label class="mdl-radio mdl-js-radio mdl-js-ripple-effect" for="radCN">
-				<input type="radio" id="radCN" class="mdl-radio__button" name="lang" value="CN"/>
-				<span class="mdl-radio__label">CN</span>
-			</label>
-			<label class="mdl-radio mdl-js-radio mdl-js-ripple-effect" for="radEN">
-				<input type="radio" id="radEN" class="mdl-radio__button" name="lang" value="EN" checked/>
-				<span class="mdl-radio__label">EN</span>
-			</label>
-			<br>
-			<input type="button" id="btnAlign" value="Toggle Align" class="mdl-button mdl-js-button mdl-button--colored" />
-		</div>
-		<br style="clear:both">
-		<ul id="export" class="saveMenu">
-			<li>
-				<a>Save</a>
-				<ul>
-					<li id="saveAll">
-						<a>All Battle Nodes</a>
-					</li>
-				</ul>
-			</li>
-		</ul>
-		<div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect">
-			<div id="tabNodes" class="mdl-tabs__tab-bar">
 
-			</div>
+	<body>
+		<div id="top">
+			<header id="head">
+				<span id="title"></span>
+				<span class="seg">
+					<input type="radio" id="radJP" name="lang" value="JP"><label for="radJP">JP</label>
+					<input type="radio" id="radCN" name="lang" value="CN"><label for="radCN">CN</label>
+					<input type="radio" id="radEN" name="lang" value="EN" checked><label for="radEN">EN</label>
+				</span>
+				<button id="btnAlign" class="ico" title="Align: ally left, enemy right" aria-label="Toggle align"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h10M11 12h10M3 18h10"/></svg></button>
+				<div id="export">
+					<button id="btnSave" class="ico" title="Save as text" aria-label="Save as text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></button>
+					<ul>
+						<li id="saveAll"><a>All nodes</a></li>
+					</ul>
+				</div>
+				<button id="btnTheme" class="ico" title="Switch theme" aria-label="Switch theme" onclick="toggleTheme()"><svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+			</header>
+			<nav id="tabNodes"></nav>
 		</div>
+		<main id="panels"></main>
 		<script src="js/battleText/battleText.js"></script>
 	</body>
 </html>

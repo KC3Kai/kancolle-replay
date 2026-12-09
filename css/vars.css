@@ -1,0 +1,27 @@
+/* shared theme: dark by default, light on <html data-theme="light"> */
+:root {
+  /* dark: Discord dark colors */
+  --bg: #313338;
+  --card: #2b2d31;
+  --input: #383a40;
+  --text: #dbdee1;
+  --muted: #949ba4;
+  --muted-2: #b5bac1;
+  --accent: #5865f2;
+  --green: #23a55a;
+  --red: #f23f43;
+  --ver: #fa777c;
+  --hit: 44px;
+}
+
+/* light theme: the colors of the old page */
+[data-theme="light"] {
+  --bg: #def;
+  --card: #d4e5f6;
+  --input: #c9d9ec;
+  --text: #000;
+  --muted: #556;
+  --muted-2: #445;
+  --accent: #2196f3;
+  --ver: red;
+}

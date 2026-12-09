@@ -1,78 +1,120 @@
 $(document).ready(() => {
-    // console.log('battleplayer2')
+  // GitHub Pages dates every file with the last deploy, which follows each push to the repo
+  // local time, no time zone: 'sv-SE' gives "YYYY-MM-DD HH:mm:ss"
+  $('#bp-title-upd').text(`(${new Date(document.lastModified).toLocaleString('sv-SE')})`);
 
-    $('[data-toggle="tooltip"]').tooltip();
+  $('#btnBattle').click(function () {
+    if (started) {
+      showBattleText();
+    }
+  });
 
-	$('#btnBattle').click(function () {
-		if(started) {
-			showBattleText();
-		}
-	});
-	
-    $('#btnPause').click(function () {
-        if (started) {
-            PAUSE = !PAUSE;
-            if (PAUSE) {
-                $(this).removeClass('mdl-button--colored');
-                $(this).addClass('mdl-button--accent');
-            } else {
-                $(this).addClass('mdl-button--colored');
-                $(this).removeClass('mdl-button--accent');
-            }
-        }
-    });
+  $('#btnPause').click(function () {
+    if (started) {
+      PAUSE = !PAUSE;
+      $(this).toggleClass('is-active', PAUSE);
+    }
+  });
 
-	$('#btnFleet').click(function () {
-		if (started) {
-            SHOW = !SHOW;
-            if (SHOW) {
-                $(this).removeClass('mdl-button--colored');
-                $(this).addClass('mdl-button--accent');
-                $(this).text('Hide Fleet Details');
-                loadFleetInfo(API);
-            } else {
-                $(this).addClass('mdl-button--colored');
-                $(this).removeClass('mdl-button--accent');
-                $(this).text('Show Fleet Details');
-                clearTables();
-            }
-        }
-	});
-	
-    $('#btnReset').click(function () {
-        if (started)
-            reset(function () {
-                processAPI(API);
-            });
-    });
+  // space pauses / resumes everywhere, except in text fields; preventDefault also stops the page scroll and a click on the focused button
+  // keyup too: a focused button clicks on the keyup of space
+  $(document).on('keydown keyup', function (e) {
+    if (e.key !== ' ' || e.ctrlKey || e.altKey || e.metaKey) {
+      return;
+    }
+    if ($(e.target).is('textarea, input[type=text], input:not([type])')) {
+      return;
+    }
+    e.preventDefault();
+    if (e.type === 'keydown' && !e.originalEvent.repeat) {
+      $('#btnPause').click();
+    }
+  });
 
-    $('#rangeSpeed').on('input', function () {
-        var num = $(this).val();
-        RATE = (num < 40) ? num / 40 : (num - 40) / 10 + 1;
-        $('#speednum').text('x' + RATE);
-    });
+  $('#btnFleet').click(function () {
+    if (started) {
+      SHOW = !SHOW;
+      $(this).toggleClass('is-active', SHOW);
+      if (SHOW) {
+        $(this).text('Hide Fleet Details');
+        loadFleetInfo(API);
+      } else {
+        $(this).text('Show Fleet Details');
+        clearTables();
+      }
+    }
+  });
 
-    $('#switchSound').change(function () {
-        if (!Howler._muted) {
-            $(this).attr('checked', false);
-            Howler.mute(true);
-        } else {
-            $(this).attr('checked', true);
-            Howler.mute(false);
-            Howler.volume($('#rangeVolume').val() / 100);
-        }
-    });
+  $('#btnReset').click(function () {
+    if (started) {
+      reset(function () {
+        processAPI(API);
+      });
+    }
+  });
 
-    $('#rangeVolume').on('input', function () {
-        var num = $(this).val();
-        num = num / 100;
-        if (!Howler._muted)
-            Howler.volume(num);
-    });
-	
-	$('#btnImportSim').click(function() {
-		let code = $('#code').val();
-		if (!code) return;
-		window.open('simulator.html#'+code,'_blank');
-	});
-})
+  $('#rangeSpeed').on('input', function () {
+    const num = $(this).val();
+    RATE = (num < 40) ? num / 40 : (num - 40) / 10 + 1;
+    // the text shows at most 2 decimals, so it fits the 4ch column; RATE stays exact
+    $('#speednum').text('x' + Math.round(RATE * 100) / 100);
+  });
+
+  $('#switchSound').change(function () {
+    if (!Howler._muted) {
+      $(this).attr('checked', false);
+      Howler.mute(true);
+    } else {
+      $(this).attr('checked', true);
+      Howler.mute(false);
+      Howler.volume($('#rangeVolume').val() / 100);
+    }
+    saveSetting('sound', !Howler._muted);
+  });
+
+  $('#rangeVolume').on('input', function () {
+    const num = +$(this).val();
+    saveSetting('volume', num);
+    if (!Howler._muted) {
+      Howler.volume(num / 100);
+    }
+  });
+
+  $('#chkvoice').click(function () {
+    saveSetting('voice', this.checked);
+  });
+
+  // restore saved sound settings; clicks reuse the handlers above
+  const saved = loadSettings();
+  if (saved.volume != null) {
+    $('#rangeVolume').val(saved.volume).trigger('input');
+  }
+  if (saved.sound === false) {
+    $('#switchSound').click();
+  }
+  if (saved.voice === false) {
+    $('#chkvoice').click();
+  }
+
+  $('#btnImportSim').click(function () {
+    const code = $('#code').val();
+    if (code) {
+      window.open('simulator.html#' + code, '_blank');
+    }
+  });
+});
+
+// sound settings live in one localStorage key: replay_cfg = {sound, voice, volume}
+function loadSettings() {
+  try {
+    return JSON.parse(localStorage.replay_cfg) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveSetting(key, value) {
+  const s = loadSettings();
+  s[key] = value;
+  localStorage.replay_cfg = JSON.stringify(s);
+}

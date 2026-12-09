@@ -26,8 +26,34 @@ function getMapName(world, map) {
 function isBossNode(world, map, node) {
 	if (!MAPDATA[world] || !MAPDATA[world].maps[map]) return false;
 	var bossNode = MAPDATA[world].maps[map].bossnode;
-	if (typeof bossNode == 'object') return bossNode.indexOf(node) != -1;
-	return node == bossNode;
+	// bossnode can be node numbers or node letters (46-6: ["P","W"])
+	const ids = [node, getNodeLetter(world, map, node)];
+	const list = (typeof bossNode == 'object') ? bossNode : [bossNode];
+	return ids.some(id => list.indexOf(id) != -1);
+}
+
+// battle text settings: one key replay_log_cfg = {align}
+function getTextCfg() {
+	const cfg = { align: true };
+	try {
+		const old = localStorage.getItem('replay_log_noAlign');
+		let saved = JSON.parse(localStorage.getItem('replay_log_cfg'));
+		if (!saved && old !== null) {
+			saved = { align: !+old };
+			localStorage.setItem('replay_log_cfg', JSON.stringify(saved));
+		}
+		localStorage.removeItem('replay_log_noAlign');
+		if (saved && typeof saved.align == 'boolean') {
+			cfg.align = saved.align;
+		}
+	} catch (e) { }
+	return cfg;
+}
+
+function setTextCfg(cfg) {
+	try {
+		localStorage.setItem('replay_log_cfg', JSON.stringify(cfg));
+	} catch (e) { }
 }
 
 function getNodeLetter(world, map, num) {

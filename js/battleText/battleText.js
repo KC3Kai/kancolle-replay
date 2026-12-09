@@ -7,16 +7,16 @@ var startData = (API.battles[0].data.api_nowhps || API.battles[0].data.api_f_now
 
 var isPvP = (world == 0);
 var tabs = $('#tabNodes');
-var tabPanel = $('.mdl-tabs');
+var tabPanel = $('#panels');
 var exportList = $('#export ul'); 
 addTab = function(node, first) {
 	var battleLink = 'battle-' + node;
 	tabs.append(() => {
-		return $('<a>').attr('href', '#' + battleLink).text(node).addClass('mdl-tabs__tab lbas');
+		return $('<a>').attr('href', '#' + battleLink).text(node).addClass('bt-tab');
 	});
 
 	tabPanel.append(() => {
-		return $('<div>').attr('id', battleLink).html('<table data-tableexport-display="always"></table>').addClass('mdl-tabs__panel');
+		return $('<div>').attr('id', battleLink).html('<table data-tableexport-display="always"></table>').addClass('bt-panel');
 	});
 	
 	exportList.append(() => {
@@ -25,7 +25,7 @@ addTab = function(node, first) {
 			.click(() => {
 				exportBattle(node);
 				})
-			.html('Battle Node ' + node);
+			.text('Node ' + node);
 		});
 	});
 };
@@ -68,8 +68,8 @@ processText = function() {
 		} else {
 			processSortie(API.battles);
 		}
-		$(".mdl-tabs__tab:first").addClass('is-active');
-		$(".mdl-tabs__panel:first").addClass('is-active');
+		$(".bt-tab:first").addClass('is-active');
+		$(".bt-panel:first").addClass('is-active');
 		$("#saveAll a").click(() => {
 			exportBattle('all');
 		});
@@ -107,7 +107,7 @@ $('input[type=radio][name=lang]').change(function() {
 });
 
 $('#btnAlign').click(function() {
-	localStorage.replay_log_noAlign = +!+localStorage.replay_log_noAlign;
+	setTextCfg({ align: !getTextCfg().align });
 	window.location.reload();
 });
 
@@ -133,11 +133,36 @@ function setLanguage(language) {
 			LANG_SHIP_NAME = 'EN';
 			break;
 	}
-	localStorage.replay_log_lang = language;
+	try {
+		localStorage.replay_log_lang = language;
+	} catch (e) { }
 	$('input[value='+language+']').prop('checked',true);
 }
 
-setLanguage(localStorage.replay_log_lang);
+let savedLang;
+try {
+	savedLang = localStorage.replay_log_lang;
+} catch (e) { }
+setLanguage(savedLang);
 setTitle();
-processText();
 
+// header, node tabs and Save menu. Bind before processText(): if the log fails to build, a tab click must still not change the hash (onhashchange reloads the page)
+$('#title').text(document.title);
+$('#btnAlign').toggleClass('on', getTextCfg().align);
+$('#tabNodes').on('click', '.bt-tab', function(e) {
+	e.preventDefault();
+	$('.bt-tab.is-active, .bt-panel.is-active').removeClass('is-active');
+	$(this).addClass('is-active');
+	// getElementById: node letters such as Q' are not valid selectors
+	$(document.getElementById(this.getAttribute('href').slice(1))).addClass('is-active');
+	window.scrollTo(0, 0);
+});
+$('#btnSave').on('click', function(e) {
+	e.stopPropagation();
+	$('#export').toggleClass('open');
+});
+$(document).on('click', function() {
+	$('#export').removeClass('open');
+});
+
+processText();
