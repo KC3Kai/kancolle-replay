@@ -17,7 +17,7 @@
 /* light theme: the colors of the old page */
 [data-theme="light"] {
   --bg: #def;
-  --card: #def;
+  --card: #d4e5f6;
   --input: #c9d9ec;
   --text: #000;
   --muted: #556;
